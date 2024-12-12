@@ -119,6 +119,7 @@ main(int argc, char* argv[])
     MPS phi0test(sitesold);
     readFromFile("psi_file",phi0test);
     //MPS phih0rot(sitesold);
+    /*
     auto teststate1=InitState(sitesold);
     auto teststate2=InitState(sitesold);
     for(int i = 1; i <= N; ++i) 
@@ -137,7 +138,7 @@ main(int argc, char* argv[])
     std::cout<<innerC(psitest1,phi0test)<<std::endl;
     std::cout<<innerC(psitest2,phi0test)<<std::endl;
     std::cout<<innerC(psitest1,phi0test)/innerC(psitest2,phi0test)<<std::endl; //exp(iLz*pi/2)
-    
+    */
 
     //to measure the hole density of the RVB state
     for (int i = 1; i<= N ;i++)
@@ -148,7 +149,7 @@ main(int argc, char* argv[])
         auto newstate = nhole_h * phi0testnh(i);
         newstate.noPrime();
         phi0testnh.set(i,newstate);
-        std::cout<<i<<" "<<innerC(phi0test,phi0testnh)<<std::endl;
+        std::cout<<i<<" "<<inner(phi0test,phi0testnh)<<std::endl;
     } 
 
     if(Ifmeasure!=0){

@@ -1,27 +1,27 @@
 input
 {
-Nx = 4
+Nx = 8
 Ny = 4
 t  = 3.0
 J  = 1.0
 
-Ifphi0 = 0
+Ifphi0 = 1
 sweepnum = 30
-sweepmaxdim = 650
+sweepmaxdim = 350
 sweepcutoff = 1E-16
 
 Ifbasis = 0
 Ifmeasure = 1
 Ifexc = 0
 holespin = 0
-holenum = 0
+holenum = 2
 pairsize = 0
-measurenum = 650
+measurenum = 800
 sigmatj = 1
 Phasestring = 2
-Ifsym = 0
-IfHt = 0
-IfHJ = 0
+Ifsym = 1
+IfHt = 1
+IfHJ = 1
 IfZi = 0
 Ifnh = 0
 IfA = 1

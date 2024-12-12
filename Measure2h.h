@@ -416,19 +416,20 @@ class Measure
                     for (int j = 1; j <= N; j++)
                     {
                         int xi = (i-1)/Ny, yi=(i-1)%Ny, xj=(j-1)/Ny, yj=(j-1)%Ny, xvr = (vr)/Ny, yvr=(vr)%Ny, xvl=(vl)/Ny, yvl=(vl)%Ny;
-                        bool exctest = 0; int c_i=0 , c_j=0;
+                        bool exctest = 0;bool dicrectest= 0; int c_i=0 , c_j=0;
                         if (Ifexc==0) {
                             if((i==j)&&(std::abs(xvr-xvl)+std::abs(yvr-yvl)==1)) {exctest = 1;c_j= vr+1; c_i= vl+1;}
                             if((vl==vr)&&(std::abs(xj-xi)+std::abs(yj-yi)==1)) {exctest = 1;c_j= j; c_i= i;}
                             if((i==vr+1)&&(std::abs(xj-xvl)+std::abs(yj-yvl)==1)) {exctest = 1;c_j= j; c_i= vl+1;}
                             if((j==vl+1)&&(std::abs(xvr-xi)+std::abs(yvr-yi)==1)) {exctest = 1;c_j= vr+1; c_i= i;}
-                            if(!exctest) continue;
+                            bool dicrectest= (((i==j)&&(vr==vl)) || ((i==vr+1)&&(j==vl+1)));
+                            if((!exctest)&&(!dicrectest)) continue;
                         } 
                         if ((label_visited[pssize*(N*(i-1)+vl)+psl][pssize*(N*(j-1)+vr)+psr])||(label_visited[pssize*(N*(j-1)+vr)+psr][pssize*(N*(i-1)+vl)+psl])) continue;
                         if ((script[i-1][vl]==N*N)||(script[j-1][vr]==N*N)) continue;
                         int matele_r = script[j-1][vr]+1; int matele_l = script[i-1][vl]+1;
                         std::complex<double> Htvalue; 
-                        if (Ifexc==0){
+                        if ((Ifexc==0)&&(exctest==1)){
                             auto phidag = dag(ctilde_array_psl[pssize*(matele_l-1)+psl]);
                             auto psi = ctilde_array_psl[pssize*(matele_r-1)+psr];
                             auto Ajdagup = op(sitesnew,"Adagup",c_j);
@@ -478,6 +479,8 @@ class Measure
                             
                             Htvalue = eltC(Mup) +eltC(Mdn); 
                         }
+                        else if ((Ifexc==0)&&(dicrectest==1)&&(holenum>0))
+                        Htvalue = innerC(ctilde_array_psl[pssize*(matele_l-1)+psl],Ht,ctilde_array_psl[pssize*(matele_r-1)+psr]);
                         else
                         {
                         Htvalue = innerC(ctilde_array_psl[pssize*(matele_l-1)+psl],Ht,ctilde_array_psl[pssize*(matele_r-1)+psr]);
@@ -498,7 +501,7 @@ class Measure
                             {
                                 irowHt.push_back(pssize*(matele_Sl-1)+psl+1); icolHt.push_back(pssize*(matele_Sr-1)+psr+1);
                                 std::complex<double> Htvaluesym =(Iscon)?(std::conj(Htvalue)):(Htvalue);
-                                Htvaluesym = Htvaluesym * sym_phase(get_pssign(PST_t[0], 0), get_pssign(PST_t[0], 0), sym_index, holespin);
+                                Htvaluesym = Htvaluesym * sym_phase(psl, psr, sym_index, holespin);
                                 valHt.push_back(Htvaluesym);
                                 irowHt.push_back(pssize*(matele_Sr-1)+psr+1);icolHt.push_back(pssize*(matele_Sl-1)+psl+1);
                                 valHt.push_back(std::conj(Htvaluesym));

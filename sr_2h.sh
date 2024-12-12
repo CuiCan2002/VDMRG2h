@@ -1,17 +1,17 @@
 #!/bin/bash
 #SBATCH --nodes=1
-#SBATCH --ntasks=32
-#SBATCH --ntasks-per-node=32
-#SBATCH --partition=norm2
+#SBATCH --ntasks=24
+#SBATCH --ntasks-per-node=24
+#SBATCH --partition=ram1
 
-  ntasks=32
+  ntasks=24
   mpi=mpi
-  lx=4
+  lx=8
   ly=4
   hole=2h
-  holeexist=0h
-  ifphi0=1
-  dim=200
+  holeexist=2h
+  ifphi0=0
+  dim=350
   if [ ${mpi} == mpi ]
   then
     file=mpi_square_${lx}_${ly}_${hole}_${dim}dim_${holeexist}holeexist_$(date '+%y%m%d')_$$
