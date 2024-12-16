@@ -5,7 +5,7 @@ Ny = 4
 t  = 3.0
 J  = 1.0
 
-Ifphi0 = 1
+Ifphi0 = 0
 sweepnum = 30
 sweepmaxdim = 350
 sweepcutoff = 1E-16
@@ -19,12 +19,14 @@ pairsize = 0
 measurenum = 800
 sigmatj = 1
 Phasestring = 2
-Ifsym = 1
-IfHt = 1
-IfHJ = 1
+Ifsym = 0
+IfHt = 0
+IfHJ = 0
 IfZi = 0
 Ifnh = 0
-IfA = 1
+IfA = 0
+IfPnh = 0
+IfPJs = 0
 
 
 }

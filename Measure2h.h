@@ -20,7 +20,7 @@ class Measure
     std::vector<std::string> PST_t;
     int pssize;
     int Ifbasis,Ifsym;
-    int IfHt,IfHJ,IfA, IfZi, Ifnh;
+    int IfHt,IfHJ,IfA, IfZi, Ifnh, IfPnh, IfPJs;
     //std::vector<int> irowHt, icolHt, irowHJ, icolHJ, irowA, icolA , irowZi , icolZi;
     //std::vector<std::complex<double>> valHt,valHJ, valA, valZi;
     std::vector<std::vector<int>> script;
@@ -32,9 +32,9 @@ class Measure
 
     public:
     
-    Measure(double t_,double J_,int Nx_, int Ny_, int Ifexc_, int holespin_,int pairsize_,int holenum_,int sigmatj_,std::vector<std::string> PST_t_,int pssize_,int Ifbasis_,int Ifsym_,int IfHt_,int IfHJ_, int IfA_, int IfZi_,int Ifnh_)
+    Measure(double t_,double J_,int Nx_, int Ny_, int Ifexc_, int holespin_,int pairsize_,int holenum_,int sigmatj_,std::vector<std::string> PST_t_,int pssize_,int Ifbasis_,int Ifsym_,int IfHt_,int IfHJ_, int IfA_, int IfZi_,int Ifnh_, int IfPnh_, int IfPJs_)
       : t(t_), J(J_),Nx(Nx_), Ny(Ny_), Ifexc(Ifexc_),holespin(holespin_),pairsize(pairsize_), holenum(holenum_),sigmatj(sigmatj_),PST_t(PST_t_),pssize(pssize_),
-      Ifbasis(Ifbasis_),Ifsym(Ifsym_),IfHt(IfHt_),IfHJ(IfHJ_),IfA(IfA_), IfZi(IfZi_), Ifnh(Ifnh_)
+      Ifbasis(Ifbasis_),Ifsym(Ifsym_),IfHt(IfHt_),IfHJ(IfHJ_),IfA(IfA_), IfZi(IfZi_), Ifnh(Ifnh_), IfPnh(IfPnh_), IfPJs(IfPJs_)
         {  
             generate_theta();
             //generate_thetahv();
@@ -75,6 +75,10 @@ class Measure
     void measureZi();
 
     void measurenh();
+
+    void measurePnh();
+
+    void measurePJs();
 
     int sym_ope(int h, int sym_index);
 
@@ -317,6 +321,8 @@ class Measure
         if(IfHJ == 1) measureHJ();
         if(IfZi == 1) measureZi();
         if(Ifnh == 1) measurenh(); 
+        if(IfPnh == 1) measurePnh();
+        if(IfPJs == 1) measurePJs();
     }
 
     void Measure::measureAred()
@@ -762,6 +768,111 @@ class Measure
         nhfile << irownh[i]  << "\t" << icolnh[i]  << "\t" << inumhole[i]  << "\t" << valnh[i].real() << std::showpos << valnh[i].imag() << "i"<<std::endl;
         nhfile << std::endl;
         nhfile.close();  
+    }
+
+    void Measure::measurePnh()
+    {
+        auto N = Nx * Ny;
+        //int Nvor =(Nx - 1)* (Ny - 1);
+        std::vector<int>  irownh, icolnh , inumhole;
+        std::vector<std::complex<double>>  valnh;
+        int sym_num = 0;
+        int Pj = 6, Pvr = 6, Ppsr=0;
+        for (int psr=0; psr< pssize; psr++){
+            if(psr!=Ppsr) continue;
+        for (int psl=0; psl< pssize; psl++){
+            if(psl!=Ppsr) continue;
+        for (int vl = 0; vl < N; vl++){
+            if(vl!=Pvr) continue;
+        for (int vr = 0; vr < N; vr++){
+            if(vr!=Pvr) continue;
+            for (int h = 1 ;h <= N ;h++)
+            {
+                auto nhole_h = (-1)*op(sitesnew,"Ntot",h);
+                nhole_h += op(sitesnew,"Id",h);
+
+            for (int i = 1; i <= N; i++)
+            {
+                if(i!=Pj) continue;
+                for (int j = 1; j <= N; j++)
+                {
+                    if(j!=Pj) continue;   
+                    //if ((Ifexc==0)&&(i!=j)) continue;
+                    if ((script[i-1][vl]==N*N)||(script[j-1][vr]==N*N)) continue;
+                    int matele_r = script[j-1][vr]+1; int matele_l = script[i-1][vl]+1;
+                    MPS nhstate = ctilde_array_psl[pssize*(matele_r-1)+psr];
+                    auto newstate = nhole_h * nhstate(h);
+                    newstate.noPrime();
+                    nhstate.set(h,newstate);
+                    std::complex<double> nhvalue = innerC(ctilde_array_psl[pssize*(matele_l-1)+psl],nhstate);
+                    if(std::abs(nhvalue)<1e-15) nhvalue=0;    
+                    for (int sym_index = 0; sym_index < sym_num + 1; sym_index++){
+                        int S_i=sym_ope(i,sym_index),S_j=sym_ope(j,sym_index),S_h=sym_ope(h,sym_index),S_vl=sym_ope(vl+1,sym_index)-1,S_vr=sym_ope(vr+1,sym_index)-1;
+                        if ((script[S_i-1][S_vl]==N*N)||(script[S_j-1][S_vr]==N*N)) continue;
+                        int matele_Sr = script[S_j-1][S_vr]+1; int matele_Sl = script[S_i-1][S_vl]+1;
+                        int Iscon = Isconj(sym_index);
+                        std::complex<double> nhvaluesym =(Iscon)?(std::conj(nhvalue)):(nhvalue);
+                        nhvaluesym = nhvaluesym * sym_phase(psl, psr, sym_index, holespin);
+                        irownh.push_back(pssize*(matele_l-1)+psl); icolnh.push_back(pssize*(matele_r-1)+psr); inumhole.push_back(S_h);
+                        if((S_i == S_j)&&(S_vr==S_vl)&&(psr==psl)) valnh.push_back(std::real(nhvaluesym));
+                        else
+                        {
+                            valnh.push_back(nhvaluesym);
+                            irownh.push_back(pssize*(matele_r-1)+psr); icolnh.push_back(pssize*(matele_l-1)+psl); inumhole.push_back(S_h);
+                            valnh.push_back(std::conj(nhvaluesym));
+                        }                     
+                    }
+                }
+            }
+            std::cout<<"finishPnh"<<h<<"_"<<vl<<"_"<<vr<<"_"<<std::endl;
+            }
+        } 
+        }
+        }
+        }
+        std::ofstream nhfile;
+        nhfile.open("Pnh.dat");
+        for (int i = 0; i< (int) irownh.size();i++)
+        nhfile << irownh[i]  << "\t" << icolnh[i]  << "\t" << inumhole[i]  << "\t" << valnh[i].real() << std::showpos << valnh[i].imag() << "i"<<std::endl;
+        nhfile << std::endl;
+        nhfile.close();  
+    }
+
+    void Measure::measurePJs()
+    {
+        auto N = Nx * Ny;
+        std::vector<int>  irowHJ, icolHJ;
+        std::vector<std::complex<double>>  valHJ;
+        int Pj = 6, Pvr=6 , Ppsr=0;
+        int matele_r = script[Pj-1][Pvr]+1;
+        auto lattice = squareLattice(Nx,Ny);  
+        MPS proj = ctilde_array_psl[pssize*(matele_r-1)+Ppsr];
+        for(auto bnd : lattice)
+        {
+            if((bnd.s1==Pj)||(bnd.s1==Pvr+1)) continue;
+            if((bnd.s2==Pj)||(bnd.s2==Pvr+1)) continue;
+            int i= std::min(bnd.s1, bnd.s2);
+            int j= std::max(bnd.s1, bnd.s2);
+            auto op_i = J*op(sitesnew,"S+",i);
+            auto op_j = op(sitesnew,"S-",j);
+            auto dagproj = dag(proj);
+            auto C = dagproj(1)*proj(1);
+            if(i==1)
+            {
+                C = op_i * proj(1);
+                C *= dagproj(1); 
+            }
+            for (int k=2 ; k<=N; k++)
+            {
+                C *= proj(k);
+                if(k==j) C *= op_j;
+                if(k==i) C *=op_i;
+                C *= dagproj(k);
+            } 
+            irowHJ.push_back(i);icolHJ.push_back(j);
+            valHJ.push_back((-1)*std::imag(eltC(C)));
+        }
+        write_sparse_mat("PJs.dat", irowHJ, icolHJ, valHJ);
     }
 
     //sym_index: 0 I; 1 Px; 2 Py; 3 Parity; 4 C41; 5 C43; 6 Pxy; 7 Pyx;  Px means two points are symmetric along y axis.

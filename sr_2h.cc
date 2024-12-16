@@ -22,7 +22,7 @@ main(int argc, char* argv[])
     int holespin = input.getInt("holespin");int measurenum = input.getInt("measurenum");int pairsize = input.getInt("pairsize"); int sigmatj = input.getInt("sigmatj");
     int Phasestring = input.getInt("Phasestring");
     int Ifsym = input.getInt("Ifsym"); int IfHt = input.getInt("IfHt"); int IfHJ = input.getInt("IfHJ"); int IfA = input.getInt("IfA");
-    int IfZi = input.getInt("IfZi"); int Ifnh = input.getInt("Ifnh");
+    int IfZi = input.getInt("IfZi"); int Ifnh = input.getInt("Ifnh"); int IfPnh = input.getInt("IfPnh"); int IfPJs = input.getInt("IfPJs");
 
     if((Ifphi0==1)&&(Ifbasis==1)) std::abort();
 
@@ -159,7 +159,7 @@ main(int argc, char* argv[])
     if (Phasestring==-1) PST_t.push_back("-+");
     if (Phasestring==0) PST_t.push_back("00");
     if (Phasestring==2) {PST_t.push_back("+-");PST_t.push_back("-+");}
-    Measure measure_halffilling(t,J,Nx,Ny,Ifexc,holespin,pairsize,holenum,sigmatj,PST_t,PST_t.size(),Ifbasis,Ifsym,IfHt,IfHJ,IfA,IfZi,Ifnh);
+    Measure measure_halffilling(t,J,Nx,Ny,Ifexc,holespin,pairsize,holenum,sigmatj,PST_t,PST_t.size(),Ifbasis,Ifsym,IfHt,IfHJ,IfA,IfZi,Ifnh,IfPnh,IfPJs);
     std::time(&timegenerate);
     std::time_t elapsedgenerate = timegenerate - start_time;
     std::printf("\ntimegenerate = %lds",elapsedgenerate);

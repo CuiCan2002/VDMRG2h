@@ -3,4 +3,4 @@
 /data/
 *.o
 *.out
-/mpi_square_8_4_2h_350dim_2hholeexist_241212_3995/
+/mpi_*/

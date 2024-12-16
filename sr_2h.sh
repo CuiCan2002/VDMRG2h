@@ -2,7 +2,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=24
 #SBATCH --ntasks-per-node=24
-#SBATCH --partition=ram1
+#SBATCH --partition=gpu1
 
   ntasks=24
   mpi=mpi
@@ -10,7 +10,7 @@
   ly=4
   hole=2h
   holeexist=2h
-  ifphi0=0
+  ifphi0=1
   dim=350
   if [ ${mpi} == mpi ]
   then
