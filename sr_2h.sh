@@ -9,7 +9,7 @@
   lx=8
   ly=4
   hole=2h
-  holeexist=2h
+  holeexist=0h
   ifphi0=1
   dim=350
   if [ ${mpi} == mpi ]

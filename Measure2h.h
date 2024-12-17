@@ -40,7 +40,13 @@ class Measure
             //generate_thetahv();
             generate_lattice();
             if(Ifbasis==1) load_basis();
-            else generate_basis();
+            else 
+            {
+                if(IfPJs==0)
+                generate_basis();
+                else
+                generate_indbasis();
+            }
 
         }
 
@@ -59,6 +65,8 @@ class Measure
     void barecbasis(int site_i, int pssign, const itensor::MPS& phi, itensor::MPS& psi);
 
     void generate_basis();
+
+    void generate_indbasis();
 
     void load_basis();
 
@@ -183,7 +191,7 @@ class Measure
         psi = removeQNs(psi);
         psi.position(site_i);
         
-        if (site_i==1) sitesnew = siteInds(psi);
+        if ((site_i==1)||(IfPJs==1)) sitesnew = siteInds(psi);
 
 
         int fermionsign = (site_i>site_v)?(+1):(-1);
@@ -244,6 +252,23 @@ class Measure
             }
         }
     }
+
+    void Measure::generate_indbasis()
+    {
+        readFromFile("sites_file",sitesold);
+        MPS phi0temp(sitesold);
+        readFromFile("psi_file",phi0temp);
+        phi0 = phi0temp;
+        int N = Nx * Ny;
+        int Pj = 6, Pvr=26 , Ppsr=0;
+        if(script[Pj-1][Pvr]==N*N) abort();
+        MPS psil(sitesold);
+        std::cout<<"testsuccess"<<std::endl;
+        ctilde(Pj,Pvr+1,get_pssign(PST_t[Ppsr],0),get_pssign(PST_t[Ppsr],1),phi0,psil);
+        ctilde_array_psl.push_back(psil);
+        std::cout<<"generate"<<Pj<<"and"<<Pvr<<"phasestring"<<Ppsr<<std::endl;
+    }
+
 
     void Measure::load_basis()
     {
@@ -843,10 +868,10 @@ class Measure
         auto N = Nx * Ny;
         std::vector<int>  irowHJ, icolHJ;
         std::vector<std::complex<double>>  valHJ;
-        int Pj = 6, Pvr=6 , Ppsr=0;
-        int matele_r = script[Pj-1][Pvr]+1;
+        int Pj = 6, Pvr=26 , Ppsr=0;
         auto lattice = squareLattice(Nx,Ny);  
-        MPS proj = ctilde_array_psl[pssize*(matele_r-1)+Ppsr];
+        MPS proj = ctilde_array_psl[0];
+        std::cout<<norm(proj);
         for(auto bnd : lattice)
         {
             if((bnd.s1==Pj)||(bnd.s1==Pvr+1)) continue;
@@ -860,13 +885,14 @@ class Measure
             if(i==1)
             {
                 C = op_i * proj(1);
+                C.noPrime();
                 C *= dagproj(1); 
             }
             for (int k=2 ; k<=N; k++)
             {
                 C *= proj(k);
-                if(k==j) C *= op_j;
-                if(k==i) C *=op_i;
+                if(k==j) {C *= op_j; C.noPrime();}
+                if(k==i) {C *=op_i; C.noPrime();}
                 C *= dagproj(k);
             } 
             irowHJ.push_back(i);icolHJ.push_back(j);
